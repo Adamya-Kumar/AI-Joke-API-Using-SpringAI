@@ -1,0 +1,246 @@
+# Spring AI - Joke Generator Application
+
+![Spring AI Preview](src/main/resources/static/img.png)
+
+A Spring Boot application that generates AI-powered jokes using OpenAI's GPT API. The application allows users to request jokes based on specific parameters like topic, complexity level, and humor type.
+
+## Project Overview
+
+This is a demonstration project built for the **Coding Shuttle Spring Boot Course** that showcases the integration of Spring AI with OpenAI's language models to create an interactive joke generation service.
+
+## Features
+
+- **AI-Powered Joke Generation**: Uses OpenAI's GPT-4o-mini model to generate jokes
+- **Customizable Joke Parameters**:
+  - Topic selection
+  - Complexity level (1-10 scale)
+  - Category specification
+  - Dark humor toggle
+- **RESTful API**: Easy-to-use REST endpoints for generating jokes
+- **Spring AI Integration**: Leverages Spring AI framework for seamless LLM integration
+- **Structured Response Format**: Returns jokes in a structured format with setup and punchline
+
+## Tech Stack
+
+### Core Framework
+- **Spring Boot 3.5.9**
+- **Java 21**
+- **Maven** (Build Tool)
+
+### Dependencies
+- **Spring Web Starter**: For REST API endpoints
+- **Spring AI 1.1.2**: LLM integration framework
+- **OpenAI Starter**: GPT model integration
+- **Lombok**: Reduces boilerplate code
+
+### Optional Dependencies
+- Ollama support (commented out) for local LLM alternatives
+
+## Project Structure
+
+```
+springAI/
+├── src/
+│   ├── main/
+│   │   ├── java/com/codingshttle/springAI/
+│   │   │   ├── SpringAiApplication.java          # Main application entry point
+│   │   │   ├── config/
+│   │   │   │   └── AIConfig.java                 # AI configuration setup
+│   │   │   ├── controller/
+│   │   │   │   └── JokeController.java            # REST endpoints
+│   │   │   ├── service/
+│   │   │   │   └── AIService.java                 # Business logic for joke generation
+│   │   │   └── dto/
+│   │   │       └── Joke.java                      # Data transfer object
+│   │   └── resources/
+│   │       └── application.properties              # Application configuration
+│   └── test/
+│       └── java/com/codingshttle/springAI/
+│           ├── AIServiceTest.java
+│           └── SpringAiApplicationTests.java
+└── pom.xml                                        # Maven dependencies configuration
+```
+
+## API Endpoints
+
+### Get Joke
+**Endpoint**: `GET /api/joke`
+
+**Request Body** (JSON):
+```json
+{
+  "topic": "programming",
+  "score": 7,
+  "category": "tech",
+  "isDarkJoke": false,
+  "content": ""
+}
+```
+
+**Response** (JSON):
+```json
+{
+  "topic": "programming",
+  "score": 7,
+  "category": "tech",
+  "isDarkJoke": false,
+  "content": "Setup here... Punchline here!"
+}
+```
+
+**Parameters**:
+- `topic` (String): The subject of the joke
+- `score` (int): Complexity level (1-10, where 10 is most complex)
+- `category` (String): Joke category/type
+- `isDarkJoke` (boolean): Include dark humor (true/false)
+- `content` (String): Will be populated by the AI service
+
+## Configuration
+
+### Application Properties
+Located in `src/main/resources/application.properties`:
+
+```properties
+# Application name
+spring.application.name=springAI
+
+# OpenAI Configuration
+spring.ai.openai.api-key=YOUR_API_KEY_HERE
+spring.ai.openai.chat.options.model=gpt-4o-mini
+spring.ai.openai.chat.options.temperature=0.9
+
+# Logging
+logging.level.org.springframework.ai.chat.client=DEBUG
+```
+
+### Setup Instructions
+
+1. **Clone/Download the Project**
+   ```bash
+   cd d:\Coding\Coding Shuttle SpringBoot Course\springAI
+   ```
+
+2. **Configure OpenAI API Key**
+   - Sign up at [OpenAI Platform](https://platform.openai.com)
+   - Generate an API key
+   - Update `application.properties` with your API key:
+     ```properties
+     spring.ai.openai.api-key=sk-YOUR_API_KEY_HERE
+     ```
+
+3. **Build the Project**
+   ```bash
+   mvn clean install
+   ```
+
+4. **Run the Application**
+   ```bash
+   mvn spring-boot:run
+   ```
+   
+   The application will start on `http://localhost:8080`
+
+## How It Works
+
+1. **User sends a request** to the `/api/joke` endpoint with joke parameters
+2. **JokeController** receives the request and passes it to **AIService**
+3. **AIService**:
+   - Creates a system prompt that instructs the AI to act as a standup comedian
+   - Uses a `PromptTemplate` to render the prompt with user parameters
+   - Calls OpenAI's GPT-4o-mini model via Spring AI's **ChatClient**
+4. **AI generates a joke** based on the parameters
+5. **Response is returned** with the generated joke content
+
+## Code Highlights
+
+### AI Service
+The `AIService` class handles all AI interactions:
+- Uses a system prompt that instructs the AI to generate jokes in the style of Indian standup comedian Samay Raina
+- Leverages Spring AI's `PromptTemplate` for dynamic prompt generation
+- Implements `SimpleLoggerAdvisor` for debugging and monitoring
+
+### Controller
+The `JokeController` provides a clean REST interface:
+- Single endpoint `/api/joke` for joke requests
+- Uses Lombok's `@RequiredArgsConstructor` for dependency injection
+- RESTful design for easy integration
+
+## Testing
+
+Unit tests are provided in the `test` directory:
+- `AIServiceTest.java`: Tests for the joke generation service
+- `SpringAiApplicationTests.java`: Application context tests
+
+Run tests with:
+```bash
+mvn test
+```
+
+## Alternative Configuration
+
+The project includes commented-out support for **Ollama** (local LLM):
+```properties
+# Uncomment to use local Ollama instead of OpenAI
+# spring.ai.ollama.base-url=http://localhost:11434
+# spring.ai.ollama.chat.options.model=qwen3:8b
+```
+
+To use Ollama:
+1. Install [Ollama](https://ollama.ai)
+2. Comment out OpenAI configuration
+3. Uncomment Ollama configuration in `application.properties`
+4. Update Maven dependencies if needed
+
+## Future Enhancements
+
+- Add authentication/authorization
+- Implement joke history/storage
+- Add more joke parameters and customization options
+- Create a web UI for better user experience
+- Implement caching for improved performance
+- Add support for multiple AI models
+
+## Requirements
+
+- Java 21 or higher
+- Maven 3.8.1 or higher
+- OpenAI API key (or local Ollama setup)
+- Internet connection for OpenAI API calls
+
+## Troubleshooting
+
+### API Key Error
+- Verify API key is valid and has sufficient credits
+- Check the key is correctly set in `application.properties`
+
+### Connection Issues
+- Ensure OpenAI API is accessible from your network
+- Check firewall settings if behind a corporate proxy
+
+### Build Errors
+- Run `mvn clean install` to clear Maven cache
+- Verify Java 21 is installed: `java -version`
+
+## Course Reference
+
+This project is part of the **Coding Shuttle Spring Boot Course** and demonstrates:
+- Spring Boot application setup and configuration
+- REST API development
+- Dependency injection and component management
+- Integration with external APIs
+- Lombok usage for code reduction
+
+## License
+
+This is a course project. Modify and use as needed for learning purposes.
+
+## Support
+
+For issues or questions about the course, refer to Coding Shuttle course materials.
+
+---
+
+**Last Updated**: January 2026
+**Version**: 0.0.1-SNAPSHOT
+**Spring Boot Version**: 3.5.9
+**Java Version**: 21
