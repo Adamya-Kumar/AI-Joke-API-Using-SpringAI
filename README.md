@@ -1,8 +1,16 @@
-# Spring AI - Joke Generator Application
+# Spring AI - API Generator Application
 
-![Spring AI Preview](src/main/resources/static/img.png)
+![Spring AI Preview 1](src/main/resources/static/img.png)
 
-A Spring Boot application that generates AI-powered jokes using OpenAI's GPT API. The application allows users to request jokes based on specific parameters like topic, complexity level, and humor type.
+![Spring AI Preview 2](src/main/resources/static/img_1.png)
+
+    What's new in this update
+
+- Added `AIController` which provides AI/vector-store endpoints (save, search, bulk-load movies, delete). See `src/main/java/com/codingshttle/springAI/controller/AIController.java`.
+- Clarified controllers in the README: differences between `@Controller` and `@RestController`, and guidance to use `ResponseEntity<T>` or `@ResponseBody` when you need control over status/headers.
+- Included references to the static preview images present in `src/main/resources/static/` (`img.png` and `img_1.png`). To add another image (for example `img_2.png`), place it in the same static folder and reference it from the README like: `![New image](src/main/resources/static/img_2.png)`.
+
+Note: This change updates only the `README.md` documentation — controller code was not modified in this commit.
 
 ## Project Overview
 
@@ -47,7 +55,8 @@ springAI/
 │   │   │   ├── config/
 │   │   │   │   └── AIConfig.java                 # AI configuration setup
 │   │   │   ├── controller/
-│   │   │   │   └── JokeController.java            # REST endpoints
+│   │   │   │   ├── AIController.java             # AI-related endpoints (vector store)
+│   │   │   │   └── JokeController.java           # REST endpoints
 │   │   │   ├── service/
 │   │   │   │   └── AIService.java                 # Business logic for joke generation
 │   │   │   └── dto/
@@ -60,6 +69,20 @@ springAI/
 │           └── SpringAiApplicationTests.java
 └── pom.xml                                        # Maven dependencies configuration
 ```
+
+## Controllers
+
+This project uses controller classes to expose the API.
+
+- `@RestController` (used by `JokeController` and `AIController`) is the simplest way to build REST endpoints. It acts like `@Controller` + `@ResponseBody` and returns data (usually JSON) directly from handler methods.
+
+- `@Controller` is the traditional web controller used for returning views (Thymeleaf, JSP, etc.). If you use `@Controller` for REST endpoints, return types typically use `@ResponseBody` or `ResponseEntity<T>` to send JSON or other response formats.
+
+Reference controllers in this project:
+- `src/main/java/com/codingshttle/springAI/controller/JokeController.java` — annotated with `@RestController`, it directly returns the `Joke` DTO produced by `AIService`.
+- `src/main/java/com/codingshttle/springAI/controller/AIController.java` — annotated with `@RestController`, provides AI/vector-store related endpoints for saving queries, searching the vector store, loading movie data, and deleting entries. It uses the `Movies` DTO for bulk load and returns `org.springframework.ai.document.Document` objects for search results.
+
+Note: When you need more control over HTTP status, headers, or content-type, prefer returning `ResponseEntity<T>` from your controller method. `@ResponseBody` can be used on specific methods with `@Controller`.
 
 ## API Endpoints
 
@@ -94,6 +117,26 @@ springAI/
 - `category` (String): Joke category/type
 - `isDarkJoke` (boolean): Include dark humor (true/false)
 - `content` (String): Will be populated by the AI service
+
+### AI / Vector Store Endpoints
+These endpoints are provided by `AIController` and are available under the `/api/ai` base path.
+
+- `GET /api/ai/save?query={text}`
+  - Purpose: Save the provided query as a vector in the store.
+  - Response: `boolean` (true if saved successfully)
+
+- `GET /api/ai?query={text}[&genre={genre}][&year={year}][&response={response}][&rate={rate}]`
+  - Purpose: Search the vector store for documents similar to `query`. Optional filters: `genre`, `year`, `response`, `rate`.
+  - Response: `List<Document>` (from `org.springframework.ai.document.Document`) — each document represents a matched vector record.
+
+- `POST /api/ai` with JSON body (array of `Movies`)
+  - Purpose: Bulk-load movie records into the vector store.
+  - Body: `List<Movies>` where `Movies` is the DTO located at `src/main/java/com/codingshttle/springAI/dto/Movies.java`.
+  - Response: `void` (service handles loading)
+
+- `DELETE /api/ai/{id}`
+  - Purpose: Delete a movie/document by its vector store id.
+  - Response: `String` confirmation message
 
 ## Configuration
 
